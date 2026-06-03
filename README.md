@@ -2,7 +2,7 @@
 
 Private preview repository for the Wavely web player interface.
 
-Preview URL: https://wavely.assmit.tech
+Preview URL: https://wavely.asmit.tech
 
 ## Files
 
