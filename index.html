@@ -644,7 +644,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 
   <!-- NOW PLAYING -->
   <div id="nowplaying">
-    <img id="npArt" src="" alt="">
+    <img id="npArt" src="" alt="Album artwork for the current track">
     <div class="np-title" id="npTitle">Not Playing</div>
     <div class="np-artist" id="npArtist"></div>
     <div class="np-actions">
@@ -663,7 +663,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   <!-- PLAYER BAR -->
   <div id="player">
     <div class="pb-left">
-      <img id="pbArt" src="" alt="">
+      <img id="pbArt" src="" alt="Mini album artwork in player bar">
       <div class="pb-meta"><div class="t" id="pbTitle">—</div><div class="a" id="pbArtist"></div></div>
     </div>
     <div class="pb-center">
@@ -711,7 +711,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 
   <div id="lyricsStage">
     <div class="lyr-cover-side">
-      <img id="lyricsCoverArt" src="" alt="">
+      <img id="lyricsCoverArt" src="" alt="Album artwork in fullscreen lyrics view">
     </div>
     <div class="lyr-lyrics-side">
       <div id="lyricsScroll"></div>
@@ -736,7 +736,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 
 <!-- MINI PLAYER -->
 <div id="miniPlayer" class="glass">
-  <img id="mpArt" src="">
+  <img id="mpArt" src="" alt="Album artwork in pop-out player">
   <div class="mp-meta"><div class="t" id="mpTitle"></div><div class="a" id="mpArtist"></div></div>
   <div class="mp-ctrls">
     <button id="mpPrev">⏮</button><button id="mpPlay">▶</button><button id="mpNext">⏭</button>
@@ -1956,7 +1956,7 @@ function buildPipMiniPlayer(){
   </style>`;
   d.body.innerHTML=`<button class="close" id="pipClose" title="Close">x</button>
     <div class="pip">
-      <img id="pipArt" alt="">
+      <img id="pipArt" alt="Album artwork in picture-in-picture view">
       <div class="meta"><div class="title" id="pipTitle">Not Playing</div><div class="artist" id="pipArtist"></div>
         <div class="ctrls"><button id="pipPrev" title="Previous">&lt;</button><button class="play" id="pipPlay">Play</button><button id="pipNext" title="Next">&gt;</button></div>
       </div>
