@@ -2190,7 +2190,7 @@ function renderEmpty(){
     <p>Import music to get started</p><div><button class="pill-btn accent" onclick="document.getElementById('fileInput').click()">Import Music</button><button class="pill-btn" onclick="document.getElementById('flacInput').click()">Import FLAC</button></div></div>`;
 }
 function cardHTML(art,title,sub,onclick){
-  return `<div class="card" onclick="${onclick}"><div class="art"><img src="${art}"><div class="play-ov">▶</div></div>
+  return `<div class="card" onclick="${onclick}"><div class="art"><img src="${art}" alt="Track artwork"><div class="play-ov">▶</div></div>
     <div class="c-title">${esc(title)}</div><div class="c-sub">${esc(sub)}</div></div>`;
 }
 function renderHome(){
@@ -2320,7 +2320,7 @@ function renderPlaylists(){
 // Returns a thumbnail with a hover play-button overlay. Clicking the overlay
 // plays that song (handled by a global capture-phase listener below).
 function artThumb(s){
-  return `<span class="art-thumb"><img class="t-art" src="${s.art}" onerror="this.style.display='none'"><span class="art-play" data-play="${s.id}">▶</span></span>`;
+  return `<span class="art-thumb"><img class="t-art" src="${s.art}" onerror="this.style.display='none'" alt="Track artwork"><span class="art-play" data-play="${s.id}">▶</span></span>`;
 }
 // Global handler: clicking a cover's play overlay plays that song immediately,
 // without triggering the row's normal select behaviour (capture phase + stopPropagation).
@@ -2426,7 +2426,7 @@ function renderAlbumDetail(key){
   const [album,artist]=key.split('|');
   const list=songs.filter(s=>s.album===album&&s.artist===artist).sort((a,b)=>(a.track||0)-(b.track||0));
   const total=list.reduce((s,x)=>s+(x.duration||0),0);
-  let h=`<div class="album-detail"><img class="big-art" src="${list[0]?.art}">
+  let h=`<div class="album-detail"><img class="big-art" src="${list[0]?.art}" alt="Playlist cover artwork">
     <div class="info"><h2>${esc(album)}</h2><div class="meta">${esc(artist)}</div>
     <div class="sub">${list[0]?.genre||''} · ${list[0]?.year||''} · ${list.length} songs · ${fmt(total)}</div>
     <button class="pill-btn accent" onclick="playByList(${JSON.stringify(list.map(s=>s.id)).replace(/"/g,'&quot;')},0)">▶ Play</button>
@@ -2539,7 +2539,7 @@ function setArtistCardThumb(card,url,fallbackUrl){
   let img=photo.querySelector('img');
   if(!img){
     img=document.createElement('img');
-    img.alt='';
+    img.alt='Artist photo';
     img.decoding='async';
       photo.appendChild(img);
     }
@@ -2969,7 +2969,7 @@ function renderArtist(artist){
     <h2 style="font-size:38px;font-weight:900;position:relative">${esc(artist)}</h2></div>`;
   h+=`<button class="pill-btn accent" onclick="playByList(${JSON.stringify(list.map(s=>s.id)).replace(/"/g,'&quot;')},0)">▶ Play</button>`;
   h+=`<div class="row-section"><div class="row-head"><h3>Top Songs</h3></div><table class="songs-table"><tbody>`;
-  top.forEach((s,i)=>h+=`<tr class="song-row" data-id="${s.id}"><td class="t-num" data-num="${i+1}">${i+1}</td><td><div class="cell-title"><img class="t-art" src="${s.art}">${esc(s.title)}</div></td><td>${playCounts[s.id]||0} plays</td></tr>`);
+  top.forEach((s,i)=>h+=`<tr class="song-row" data-id="${s.id}"><td class="t-num" data-num="${i+1}">${i+1}</td><td><div class="cell-title"><img class="t-art" src="${s.art}" alt="Track artwork">${esc(s.title)}</div></td><td>${playCounts[s.id]||0} plays</td></tr>`);
   h+=`</tbody></table></div><div class="row-section"><div class="row-head"><h3>Albums</h3></div><div class="grid">`;
   Object.values(albums).forEach(s=>h+=cardHTML(s.art,s.album,s.year||'',`setView('album','${esc(s.album+'|'+artist).replace(/'/g,'')}')`));
   h+=`</div></div>`;main.innerHTML=h;attachSongRows(top);highlightPlaying();
@@ -3117,7 +3117,7 @@ function renderHistory(){
   if(!history.length){h+=`<div class="empty"><div class="big-ico"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div><h2>No history yet</h2></div>`;main.innerHTML=h;return;}
   h+=`<table class="songs-table"><tbody>`;
   history.slice(0,100).forEach(e=>{const s=restoreHistorySong(e);if(!s)return;
-    h+=`<tr class="song-row" data-id="${s.id}"><td><div class="cell-title"><img class="t-art" src="${s.art}">${esc(s.title)}</div></td><td>${esc(s.artist)}</td><td>${new Date(e.t).toLocaleString()}</td></tr>`;});
+    h+=`<tr class="song-row" data-id="${s.id}"><td><div class="cell-title"><img class="t-art" src="${s.art}" alt="Track artwork">${esc(s.title)}</div></td><td>${esc(s.artist)}</td><td>${new Date(e.t).toLocaleString()}</td></tr>`;});
   h+=`</tbody></table>`;main.innerHTML=h;attachSongRows(history.map(restoreHistorySong).filter(Boolean));
 }
 function renderFocus(){main.innerHTML=`<div class="empty"><div class="big-ico"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h2>Focus</h2><p>Curated focus playlists coming soon</p></div>`;}
@@ -3126,7 +3126,7 @@ function renderPlaylist(id){
   const list=playlistSongs(p);
   const ids=list.map(s=>s.id);
   const total=list.reduce((s,x)=>s+(x.duration||0),0);
-  let h=`<div class="album-detail"><img class="big-art" src="${playlistCover(p)}">
+  let h=`<div class="album-detail"><img class="big-art" src="${playlistCover(p)}" alt="Playlist cover artwork">
     <div class="info"><div class="sub">${p.builtin?'Built-in Playlist':'Playlist'}</div><h2 ${p.builtin?'':'contenteditable'} onblur="${p.builtin?'':`renamePlaylist('${id}',this.textContent)`}">${esc(p.name)}</h2>
     <div class="sub">${esc(p.desc||'')}</div><div class="sub">${list.length} songs · ${fmt(total)}</div>
     <button class="pill-btn accent" onclick="playByList(${JSON.stringify(ids).replace(/"/g,'&quot;')},0)">▶ Play</button>
@@ -3170,7 +3170,7 @@ function renderStats(){
     <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${songs.length}</div><div style="opacity:.6">Songs</div></div></div>
     <h3 style="margin-bottom:12px">Most Played</h3><table class="songs-table"><tbody>`;
   topSongs.forEach((id,i)=>{const s=songs.find(x=>x.id===id);if(!s)return;
-    h+=`<tr class="song-row" data-id="${id}"><td class="t-num" data-num="${i+1}">${i+1}</td><td><div class="cell-title"><img class="t-art" src="${s.art}">${esc(s.title)}</div></td><td>${esc(s.artist)}</td><td>${playCounts[id]} plays</td></tr>`;});
+    h+=`<tr class="song-row" data-id="${id}"><td class="t-num" data-num="${i+1}">${i+1}</td><td><div class="cell-title"><img class="t-art" src="${s.art}" alt="Track artwork">${esc(s.title)}</div></td><td>${esc(s.artist)}</td><td>${playCounts[id]} plays</td></tr>`;});
   h+=`</tbody></table>`;main.innerHTML=h;attachSongRows(topSongs.map(id=>songs.find(x=>x.id===id)).filter(Boolean));
 }
 
@@ -3727,7 +3727,7 @@ function drawExplore(sections){
       explorePlaylistCache[p.id]=explorePlaylistCache[p.id]||{meta:p,songs:null};
       h+=`<div class="card explore-card" data-pl="${p.id}">
         <div class="art">
-          <img src="${p.art}" loading="lazy" onerror="this.style.display='none'">
+          <img src="${p.art}" loading="lazy" onerror="this.style.display='none'" alt="Track artwork">
           <div class="play-ov">▶</div>
         </div>
         <div class="c-title">${esc(p.name)}</div>
@@ -3748,7 +3748,7 @@ async function renderSaavnPlaylist(id){
   const meta=cached?cached.meta:null;
   main.innerHTML=`
     <div style="display:flex;gap:24px;align-items:flex-end;margin-bottom:24px;flex-wrap:wrap">
-      <img id="splCover" src="${meta?meta.art:''}" style="width:200px;height:200px;border-radius:14px;object-fit:cover;box-shadow:0 12px 40px rgba(0,0,0,.5)" onerror="this.style.display='none'">
+      <img id="splCover" src="${meta?meta.art:''}" style="width:200px;height:200px;border-radius:14px;object-fit:cover;box-shadow:0 12px 40px rgba(0,0,0,.5)" onerror="this.style.display='none'" alt="Featured playlist cover artwork">
       <div style="flex:1;min-width:240px">
         <div style="font-size:12px;opacity:.55;font-weight:600;text-transform:uppercase;letter-spacing:.6px">JioSaavn Playlist</div>
         <div id="splName" style="font-size:34px;font-weight:800;line-height:1.1;margin:6px 0">${meta?esc(meta.name):'Loading…'}</div>
@@ -4093,7 +4093,7 @@ function renderPlaylistSidebar(){
   const list=document.getElementById('playlistList');list.innerHTML='';
   allPlaylistCards().forEach(p=>{
     const d=document.createElement('div');d.className='side-item';d.dataset.plid=p.id;
-    d.innerHTML=`<img class="pl-cover" src="${playlistCover(p)}"><span>${esc(p.name)}</span>`;
+    d.innerHTML=`<img class="pl-cover" src="${playlistCover(p)}" alt="Playlist cover artwork"><span>${esc(p.name)}</span>`;
     d.onclick=()=>setView('playlist',p.id);
     d.oncontextmenu=e=>{e.preventDefault();showPlaylistContext(e,p.id);};
     d.ondragover=e=>{e.preventDefault();d.classList.add('drag-over');};
@@ -4337,17 +4337,17 @@ function openHelp(){
 }
 function openAddToPlaylistModal(pid){
   let h=`<h2>Add Music</h2><div style="max-height:50vh;overflow-y:auto">`;
-  songs.forEach(s=>h+=`<div class="q-item" onclick="addToPlaylist('${pid}','${s.id}')"><img src="${s.art}"><div>${esc(s.title)} — ${esc(s.artist)}</div></div>`);
+  songs.forEach(s=>h+=`<div class="q-item" onclick="addToPlaylist('${pid}','${s.id}')"><img src="${s.art}" alt="Track artwork"><div>${esc(s.title)} — ${esc(s.artist)}</div></div>`);
   h+=`</div>`;openModal(h);
 }
 function openSongPlaylistModal(id){
   const s=getSongById(id);
   if(!s){toast('No song selected');return;}
   let h=`<h2>Add to Playlist</h2>
-    <div class="q-item" style="cursor:default"><img src="${s.art}"><div><b>${esc(s.title)}</b><div style="opacity:.55;font-size:12px">${esc(s.artist)}</div></div></div>
+    <div class="q-item" style="cursor:default"><img src="${s.art}" alt="Track artwork"><div><b>${esc(s.title)}</b><div style="opacity:.55;font-size:12px">${esc(s.artist)}</div></div></div>
     <div style="max-height:50vh;overflow-y:auto;margin-top:10px">`;
   allPlaylistCards().forEach(p=>{
-    h+=`<div class="q-item" onclick="addToPlaylist('${p.id}','${id}');closeModal()"><img src="${playlistCover(p)}"><div>${p.builtin?'♥ ':''}${esc(p.name)}<div style="opacity:.5;font-size:11px">${playlistSongs(p).length} songs</div></div></div>`;
+    h+=`<div class="q-item" onclick="addToPlaylist('${p.id}','${id}');closeModal()"><img src="${playlistCover(p)}" alt="Playlist cover artwork"><div>${p.builtin?'♥ ':''}${esc(p.name)}<div style="opacity:.5;font-size:11px">${playlistSongs(p).length} songs</div></div></div>`;
   });
   h+=`</div><button class="pill-btn accent" onclick="createPlaylistFromPrompt('${id}');closeModal()">+ New Playlist</button>`;
   openModal(h);
@@ -4734,7 +4734,7 @@ function renderQueue(){
   const ql=document.getElementById('queueList');
   if(document.getElementById('tabHistory').classList.contains('active')){
     ql.innerHTML=history.slice(0,30).map(e=>{const s=restoreHistorySong(e);if(!s)return'';
-      return `<div class="q-item" onclick="playSong('${s.id}')"><img src="${s.art}"><div class="q-meta"><div>${esc(s.title)}</div><div style="opacity:.5;font-size:11px">${esc(s.artist)}</div></div></div>`;}).join('');
+      return `<div class="q-item" onclick="playSong('${s.id}')"><img src="${s.art}" alt="Track artwork"><div class="q-meta"><div>${esc(s.title)}</div><div style="opacity:.5;font-size:11px">${esc(s.artist)}</div></div></div>`;}).join('');
     return;
   }
   let h=`<div class="queue-toolbar">
@@ -4745,7 +4745,7 @@ function renderQueue(){
   queue.forEach((id,i)=>{const s=getSongById(id);if(!s)return;
     h+=`<div class="q-item ${i===currentIndex?'current':''}" data-queue-index="${i}">
       <div class="q-drag" title="Drag to reorder">::</div>
-      <img src="${s.art}">
+      <img src="${s.art}" alt="Track artwork">
       <div class="q-meta"><div>${esc(s.title)}</div><div style="opacity:.5;font-size:11px">${esc(s.artist)}</div></div>
       ${i===currentIndex?'':`<button class="q-remove" title="Remove from queue" data-remove-queue="${i}">x</button>`}
     </div>`;});
@@ -4843,7 +4843,7 @@ function renderAddQueueRows(term){
     return [s.title,s.artist,s.album].some(x=>String(x||'').toLowerCase().includes(term));
   }).slice(0,80);
   box.innerHTML=list.length?list.map(s=>`<div class="add-queue-row">
-    <img src="${s.art}">
+    <img src="${s.art}" alt="Track artwork">
     <div class="meta"><div class="title">${esc(s.title)}</div><div class="sub">${esc(s.artist)} · ${esc(s.album||'')}</div></div>
     <button class="pill-btn" data-add-queue="${s.id}">Add</button>
   </div>`).join(''):`<div style="opacity:.55;text-align:center;padding:28px">No songs found</div>`;
@@ -5072,7 +5072,7 @@ function renderSearchSuggestions(q){
   searchSuggestIndex=-1;
   if(!items.length){hideSearchSuggestions();return;}
   box.innerHTML=items.map((it,i)=>`<div class="search-sug" data-sug-index="${i}" data-type="${it.type}" data-value="${esc(it.value)}" data-label="${esc(it.label)}">
-    ${it.art?`<img src="${it.art}">`:`<span class="sug-ico">${esc(it.icon||'⌕')}</span>`}
+    ${it.art?`<img src="${it.art}" alt="Track artwork">`:`<span class="sug-ico">${esc(it.icon||'⌕')}</span>`}
     <div class="sug-main"><div>${esc(it.label)}</div><div class="sug-sub">${esc(it.sub||'')}</div></div>
     <div class="sug-type">${esc(it.type)}</div>
   </div>`).join('');
