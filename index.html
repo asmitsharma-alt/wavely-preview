@@ -319,10 +319,10 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 .q-item{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:8px;font-size:12.5px;cursor:pointer;}
 .q-item:hover{background:rgba(255,255,255,0.08);}
 .q-item.current{background:rgba(255,255,255,0.14);}
-.q-item.dragging{opacity:.45;}
+.q-item.dragging{opacity:.72;}
 .q-item.drop-target{outline:1px solid var(--color-accent);background:rgba(255,255,255,0.1);}
 .q-item img{width:32px;height:32px;border-radius:5px;}
-.q-drag{width:18px;height:32px;display:flex;align-items:center;justify-content:center;opacity:.45;cursor:grab;font-size:16px;line-height:1;user-select:none;touch-action:none;}
+.q-drag{width:18px;height:32px;display:flex;align-items:center;justify-content:center;opacity:.72;cursor:grab;font-size:16px;line-height:1;user-select:none;touch-action:none;}
 .q-drag:active{cursor:grabbing;}
 .q-meta{min-width:0;flex:1;}
 .q-meta>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -461,7 +461,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;
   transition:.15s var(--ease);letter-spacing:.2px;opacity:.75;}
 .lyr-tog:hover{opacity:1;background:rgba(255,255,255,0.18);}
-.lyr-tog.off{opacity:.45;background:rgba(0,0,0,0.25);border-color:rgba(255,255,255,0.08);}
+.lyr-tog.off{opacity:.72;background:rgba(0,0,0,0.25);border-color:rgba(255,255,255,0.08);}
 .lyr-tog.off:hover{opacity:.7;}
 
 /* Overlay controls */
@@ -1948,7 +1948,7 @@ function buildPipMiniPlayer(){
     body{display:flex;align-items:center;justify-content:center;padding:10px;background:linear-gradient(135deg,#15151c,#08080b)}
     .pip{width:100%;height:100%;display:grid;grid-template-columns:58px 1fr;grid-template-rows:auto auto auto;gap:8px 10px;align-items:center}
     img{width:58px;height:58px;border-radius:10px;object-fit:cover;background:#222;box-shadow:0 10px 28px rgba(0,0,0,.42)}
-    .meta{min-width:0;padding-right:18px}.title{font-weight:750;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:11px;opacity:.56;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+    .meta{min-width:0;padding-right:18px}.title{font-weight:750;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.artist{font-size:11px;opacity:.76;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
     .ctrls{display:flex;align-items:center;gap:6px;margin-top:9px}.ctrls button,.close{border:0;border-radius:9px;background:rgba(255,255,255,.09);color:#fff;min-width:28px;height:28px;cursor:pointer;font-size:13px}.ctrls button:hover,.close:hover{background:rgba(255,255,255,.18)}
     .play{min-width:38px!important;background:rgba(255,255,255,.17)!important;font-weight:700}
     .bar{grid-column:1/3;display:flex;align-items:center;gap:6px;font-size:10px;opacity:.72}
@@ -3136,7 +3136,7 @@ function renderPlaylist(id){
   else{h+=`<table class="songs-table"><tbody>`;
     list.forEach((s,i)=>h+=`<tr class="song-row" data-id="${s.id}" draggable="true"><td class="t-num" data-num="${i+1}">${i+1}</td>
       <td><div class="cell-title">${artThumb(s)}<span>${esc(s.title)}</span></div></td><td>${esc(s.artist)}</td><td>${fmt(s.duration)}</td>
-      <td><span style="cursor:pointer;opacity:.5" onclick="removeFromPlaylist('${id}','${s.id}')">✕</span></td></tr>`);
+      <td><span style="cursor:pointer;opacity:.75" onclick="removeFromPlaylist('${id}','${s.id}')">✕</span></td></tr>`);
     h+=`</tbody></table>`;}
   main.innerHTML=h;attachSongRows(list);highlightPlaying();
 }
@@ -3144,7 +3144,7 @@ function renderSearch(q){
   const query=(q||'').trim();
   const term=query.toLowerCase();
   if(!term){const recent=LS.get('music_player_recent_searches',[]);
-    main.innerHTML=`<div class="view-title">Search</div><div style="opacity:.6">Recent: ${recent.map(r=>`<span style="cursor:pointer;margin-right:10px" onclick="document.getElementById('searchInput').value='${esc(r)}';doSearch('${esc(r)}')">${esc(r)}</span>`).join('')||'None'}</div>`;return;}
+    main.innerHTML=`<div class="view-title">Search</div><div style="opacity:.78">Recent: ${recent.map(r=>`<span style="cursor:pointer;margin-right:10px" onclick="document.getElementById('searchInput').value='${esc(r)}';doSearch('${esc(r)}')">${esc(r)}</span>`).join('')||'None'}</div>`;return;}
   const sr=songs.filter(s=>s.title.toLowerCase().includes(term)||s.artist.toLowerCase().includes(term)||s.album.toLowerCase().includes(term));
   let h=`<div class="view-title">Search: "${esc(query)}"</div>`;
   h+=`<div class="row-section"><div class="row-head"><h3>Library</h3></div>`;
@@ -3165,9 +3165,9 @@ function renderStats(){
   const topSongs=Object.keys(playCounts).sort((a,b)=>playCounts[b]-playCounts[a]).slice(0,10);
   let h=`<div class="view-title">Statistics</div>
     <div style="display:flex;gap:20px;margin-bottom:24px">
-    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${totalPlays}</div><div style="opacity:.6">Total Plays</div></div>
-    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${Math.round(totalTime/60)}m</div><div style="opacity:.6">Listening Time</div></div>
-    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${songs.length}</div><div style="opacity:.6">Songs</div></div></div>
+    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${totalPlays}</div><div style="opacity:.78">Total Plays</div></div>
+    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${Math.round(totalTime/60)}m</div><div style="opacity:.78">Listening Time</div></div>
+    <div class="glass" style="padding:18px;border-radius:14px;flex:1"><div style="font-size:32px;font-weight:800">${songs.length}</div><div style="opacity:.78">Songs</div></div></div>
     <h3 style="margin-bottom:12px">Most Played</h3><table class="songs-table"><tbody>`;
   topSongs.forEach((id,i)=>{const s=songs.find(x=>x.id===id);if(!s)return;
     h+=`<tr class="song-row" data-id="${id}"><td class="t-num" data-num="${i+1}">${i+1}</td><td><div class="cell-title"><img class="t-art" src="${s.art}" alt="Track artwork">${esc(s.title)}</div></td><td>${esc(s.artist)}</td><td>${playCounts[id]} plays</td></tr>`;});
@@ -3370,7 +3370,7 @@ function renderSaavnResults(){
       <th>♥</th>
     </tr></thead><tbody>`;
   saavnResults.forEach((s,i)=>{
-    const qualityBadge=`<span style="font-size:9px;opacity:.45;font-weight:600;letter-spacing:.3px;margin-left:6px">${s.format||'AAC'}</span>`;
+    const qualityBadge=`<span style="font-size:9px;opacity:.72;font-weight:600;letter-spacing:.3px;margin-left:6px">${s.format||'AAC'}</span>`;
     const lyricBadge=s.hasLyrics?`<span title="Lyrics available" style="margin-left:5px;opacity:.75;font-size:11px">🎤</span>`:'';
     h+=`<tr class="song-row" data-id="${s.id}" data-saavn="1" style="cursor:pointer">
       <td class="t-num" data-num="${i+1}">${i+1}</td>
@@ -3711,7 +3711,7 @@ async function loadExplore(force){
   }catch(e){
     console.error('[Explore]',e);
     body.innerHTML=`<div class="empty" style="height:auto;padding:40px 0"><div class="big-ico">⚠️</div>
-      <h2>Couldn't load Explore</h2><p style="opacity:.6">${esc(e.message)}</p>
+      <h2>Couldn't load Explore</h2><p style="opacity:.78">${esc(e.message)}</p>
       <button class="pill-btn accent" style="margin-top:14px" onclick="exploreData=null;loadExplore(true)">🔄 Retry</button></div>`;
   }
 }
@@ -3788,7 +3788,7 @@ async function renderSaavnPlaylist(id){
     }catch(e){
       console.error('[Saavn playlist]',e);
       body.innerHTML=`<div class="empty" style="height:auto;padding:40px 0"><div class="big-ico">⚠️</div>
-        <h2>Couldn't load playlist</h2><p style="opacity:.6">${esc(e.message)}</p></div>`;
+        <h2>Couldn't load playlist</h2><p style="opacity:.78">${esc(e.message)}</p></div>`;
       return;
     }
   }
@@ -4051,7 +4051,7 @@ function renderSaavn(){
     </div>`;
   if(recent.length){
     h+=`<div style="margin-bottom:18px;font-size:13px">
-      <span style="opacity:.45;margin-right:8px;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Recent</span>`+
+      <span style="opacity:.72;margin-right:8px;font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.5px">Recent</span>`+
       recent.map(r=>`<span class="saavn-recent" data-q="${esc(r)}"
         style="cursor:pointer;margin-right:10px;padding:3px 10px;border-radius:20px;
         background:rgba(255,255,255,0.1);font-size:12px;border:1px solid rgba(255,255,255,0.15)">${esc(r)}</span>`).join('')+`</div>`;
@@ -5367,7 +5367,7 @@ async function init(){
           color:#fff;padding:14px 26px;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;
           box-shadow:0 12px 40px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;">
           <span>⏸ Last played: ${esc(s.title)}</span>
-          <span style="opacity:.5">— click to resume</span></div>`;
+          <span style="opacity:.75">— click to resume</span></div>`;
         document.body.appendChild(banner);
         banner.onclick=()=>{
           startAudioElement(audio,s).then(ok=>{
