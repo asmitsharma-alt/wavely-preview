@@ -1096,6 +1096,21 @@ function setVizMode(mode,{notify=true}={}){
   if(notify)toast('Visualizer: '+vizLabel(vizMode));
   return vizMode;
 }
+function setProgressBarStyle(style, {notify=true}={}) {
+  style = Math.max(0, Math.min(PROGRESS_STYLES.length - 1, +style));
+  prefs.progressStyle = style;
+  saveAll();
+  drawProgressCanvas();
+  const select = document.getElementById('set_prog_style');
+  if (select) select.value = style;
+  if (notify) toast('Progress Bar: ' + PROGRESS_STYLES[style]);
+  return style;
+}
+function cycleProgressBar(direction = 1) {
+  const current = +prefs.progressStyle || 0;
+  const next = (current + direction + PROGRESS_STYLES.length) % PROGRESS_STYLES.length;
+  setProgressBarStyle(next);
+}
 let vizMode = normalizeVizMode(prefs.vizMode);
 prefs.vizMode=vizMode;
 let sleepTimer = null, sleepEnd = 0;
@@ -5149,7 +5164,7 @@ function openSettings(){
   document.getElementById('set_accent').onchange=e=>{prefs.accentMode=e.target.checked?'album':'fixed';saveAll();if(prefs.accentMode==='fixed'){const c=hexRgb(prefs.fixedColor);applyColors(c,darken(c,0.6),c);}else if(currentSong())updateColorsFromArt(currentSong().art);};
   document.getElementById('set_color').oninput=e=>{prefs.fixedColor=e.target.value;saveAll();if(prefs.accentMode==='fixed'){const c=hexRgb(e.target.value);applyColors(c,darken(c,0.6),c);}};
   document.getElementById('set_viz').onchange=e=>{setVizMode(e.target.value);};
-  document.getElementById('set_prog_style').onchange=e=>{prefs.progressStyle=+e.target.value;saveAll();drawProgressCanvas();};
+  document.getElementById('set_prog_style').onchange=e=>{setProgressBarStyle(e.target.value,{notify:false});};
   document.getElementById('set_vizop').oninput=e=>{prefs.vizOpacity=+e.target.value;document.getElementById('vo').textContent=e.target.value;vc.style.opacity=e.target.value/100;saveAll();};
   document.getElementById('set_vizsens').oninput=e=>{prefs.vizSensitivity=+e.target.value;document.getElementById('vsens').textContent=e.target.value;saveAll();};
   document.getElementById('set_glass_blur').oninput=e=>{prefs.desktopGlassBlur=+e.target.value;document.getElementById('glassBlurVal').textContent=e.target.value;applyDesktopGlass();saveAll();};
@@ -5169,6 +5184,7 @@ function openHelp(){
   <b>Ctrl+F</b> Search<br><b>Ctrl+M</b> Mini Player<br><b>Ctrl+E</b> Equalizer<br>
   <b>Ctrl+,</b> Settings<br><b>L</b> Love song<br><b>F</b> Fullscreen Lyrics<br>
   <b>V</b> Next visualizer<br><b>Shift+V</b> Previous visualizer<br>
+  <b>P</b> Next progress style<br><b>Shift+P</b> Previous progress style<br>
   <b>Right-click song</b> Add to playlist or create playlist</div>`);
 }
 function openAbout(){
@@ -6173,6 +6189,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){closeModal();hideCtx();if(document.getElementById('lyricsView').classList.contains('show'))toggleLyrics();}
   else if(['1','2','3','4','5'].includes(e.key)&&queue[currentIndex]){}
   else if(e.key==='v'||e.key==='V'){e.preventDefault();cycleVisualizer(e.shiftKey?-1:1);}
+  else if(e.key==='p'||e.key==='P'){e.preventDefault();cycleProgressBar(e.shiftKey?-1:1);}
   else if(e.key==='l'||e.key==='L'){if(queue[currentIndex])toggleLove(queue[currentIndex]);}
   else if(e.key==='f'||e.key==='F'){toggleLyrics();}
 });
