@@ -1935,6 +1935,7 @@ async function preloadNextSong(){
   if(nextPreload.songId===songId&&audioNext.src)return;
   const song=getSongById(songId);
   if(!song){clearNextPreload();return;}
+  ensureLyricsLoaded(song);
   const token=(nextPreload.token||0)+1;
   clearNextPreload();
   nextPreload.token=token;
