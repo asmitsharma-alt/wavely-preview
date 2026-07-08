@@ -776,9 +776,6 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     <div style="display:flex;align-items:center;gap:6px;margin-right:20px;color:var(--color-text);font-weight:600;font-size:16px;letter-spacing:-0.2px;opacity:0.95;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>
       Wavely
-      <span id="btnAbout" title="About Wavely" style="margin-left:3px;cursor:pointer;opacity:0.65;display:inline-flex;align-items:center;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.65;" aria-label="About Wavely" role="button" tabindex="0">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-      </span>
     </div>
 
     <div id="searchWrap">
@@ -788,8 +785,6 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     </div>
     <div class="title-right">
       <button class="icon-btn" id="btnImport" title="Import Music" aria-label="Import music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="icon-btn text-btn" id="btnImportFlac" title="Import FLAC files" aria-label="Import FLAC files">FLAC</button>
-      <button class="icon-btn" id="btnEq" title="Equalizer" aria-label="Equalizer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
       <button class="icon-btn" id="btnStats" title="Statistics" aria-label="Statistics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
       <button class="icon-btn" id="btnSettings" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       <button class="icon-btn" id="btnHelp" title="Shortcuts" aria-label="Keyboard shortcuts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
@@ -980,7 +975,6 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 <div id="dropOverlay">📥<div>Drop audio or FLAC files to import</div></div>
 
 <input type="file" id="fileInput" accept="audio/*,.mp3,.flac,.aac,.m4a,.ogg,.oga,.wav,.opus" multiple style="display:none">
-<input type="file" id="flacInput" accept=".flac,audio/flac,audio/x-flac" multiple style="display:none">
 
 <audio id="audio" crossorigin="anonymous"></audio>
 <audio id="audioNext" crossorigin="anonymous" style="display:none"></audio>
@@ -2737,7 +2731,7 @@ function renderQueueView() {
 }
 function renderEmpty(){
   main.innerHTML=`<div class="empty"><div class="big-ico"><svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><h2>Your library is empty</h2>
-    <p>Import music to get started</p><div><button class="pill-btn accent" onclick="document.getElementById('fileInput').click()">Import Music</button><button class="pill-btn" onclick="document.getElementById('flacInput').click()">Import FLAC</button></div></div>`;
+    <p>Import music to get started</p><div><button class="pill-btn accent" onclick="document.getElementById('fileInput').click()">Import Music</button></div></div>`;
 }
 function cardHTML(art,title,sub,onclick){
   return `<div class="card" onclick="${onclick}"><div class="art"><img src="${art}" alt="Track artwork"><div class="play-ov">▶</div></div>
@@ -4798,38 +4792,11 @@ function saveInfo(id){const s=songs.find(x=>x.id===id);
   if(queue[currentIndex]===id){updateNowPlaying(s);}toast('Saved');}
 function val(id){return document.getElementById(id).value;}
 
-function openEq(){
-  const presets=['Flat','Bass Boost','Treble Boost','Rock','Pop','Jazz','Classical','Hip-Hop','Electronic','Acoustic','Custom'];
-  let bands='';eqSettings.bands.forEach((v,i)=>{bands+=`<div class="eq-band"><input type="range" class="eq-slider" min="-12" max="12" value="${v}" data-band="${i}"><span>${EQ_FREQS[i]<1000?EQ_FREQS[i]:EQ_FREQS[i]/1000+'k'}</span></div>`;});
-  openModal(`<h2>Equalizer</h2>
-    <div class="row-flex"><span>Enable EQ</span><label class="switch"><input type="checkbox" id="eqEnable" ${eqSettings.enabled?'checked':''}><span class="slider-tg"></span></label></div>
-    <div class="field"><label>Preset</label><select id="eqPreset">${presets.map(p=>`<option ${p===eqSettings.preset?'selected':''}>${p}</option>`).join('')}</select></div>
-    <div class="eq-bands">${bands}</div>
-    <button class="pill-btn" onclick="resetEq()">Reset to Flat</button>
-    <div class="field" style="margin-top:16px"><label>Playback Speed</label><select id="speedSel" onchange="setSpeed(this.value)">
-      ${[0.5,0.75,1,1.25,1.5,2].map(x=>`<option ${(prefs.playbackSpeed||1)==x?'selected':''} value="${x}">${x}x</option>`).join('')}</select></div>
-    <div class="field"><label>Crossfade: <span id="cfVal">${prefs.crossfade||0}</span>s</label>
-      <input type="range" min="0" max="12" value="${prefs.crossfade||0}" style="width:100%" oninput="setCrossfade(this.value)">
-      <div class="cf-preview" id="cfPreview" aria-hidden="true">
-        <div class="cf-stage">
-          <div class="cf-track cf-a" id="cfTrackA"></div>
-          <div class="cf-track cf-b" id="cfTrackB"></div>
-          <div class="cf-blend" id="cfBlend"></div>
-          <div class="cf-centerline"></div>
-        </div>
-        <div class="cf-labels"><span>Song A</span><strong id="cfPreviewLabel">Gapless</strong><span>Song B</span></div>
-      </div>
-    </div>`);
-  document.getElementById('eqEnable').onchange=e=>{eqSettings.enabled=e.target.checked;applyEq();saveAll();};
-  document.querySelectorAll('.eq-slider').forEach(sl=>sl.oninput=()=>{eqSettings.bands[+sl.dataset.band]=+sl.value;eqSettings.preset='Custom';applyEq();saveAll();});
-  document.getElementById('eqPreset').onchange=e=>applyPreset(e.target.value);
-  updateCrossfadePreview();
-}
 const EQ_PRESETS={Flat:[0,0,0,0,0,0,0,0,0,0],'Bass Boost':[8,7,6,4,1,0,0,0,0,0],'Treble Boost':[0,0,0,0,0,2,4,6,7,8],
   Rock:[5,4,3,1,-1,-1,1,3,4,5],Pop:[-1,2,4,4,2,0,-1,-1,1,2],Jazz:[4,3,1,2,-1,-1,0,1,3,4],
   Classical:[5,4,3,2,-1,-1,0,2,3,4],'Hip-Hop':[7,6,3,2,-1,-1,1,2,3,4],Electronic:[6,5,1,0,-2,2,1,2,5,6],Acoustic:[4,3,2,1,2,1,2,3,2,1]};
-function applyPreset(name){eqSettings.preset=name;if(EQ_PRESETS[name]){eqSettings.bands=EQ_PRESETS[name].slice();applyEq();saveAll();openEq();}}
-function resetEq(){eqSettings.bands=new Array(10).fill(0);eqSettings.preset='Flat';applyEq();saveAll();openEq();}
+function applyPreset(name){eqSettings.preset=name;if(EQ_PRESETS[name]){eqSettings.bands=EQ_PRESETS[name].slice();applyEq();saveAll();openSettings(true);}}
+function resetEq(){eqSettings.bands=new Array(10).fill(0);eqSettings.preset='Flat';applyEq();saveAll();openSettings(true);}
 function setSpeed(v){prefs.playbackSpeed=+v;audioEls.forEach(el=>el.playbackRate=+v);saveAll();}
 function setCrossfade(v){prefs.crossfade=+v;updateCrossfadePreview(prefs.crossfade);saveAll();}
 function updateCrossfadePreview(v=prefs.crossfade||0){
@@ -4855,10 +4822,13 @@ function updateCrossfadePreview(v=prefs.crossfade||0){
   blend.classList.toggle('off',!v);
 }
 
-function openSettings(){
+function openSettings(expandEq = false){
   vizMode=normalizeVizMode(vizMode);
   prefs.vizMode=vizMode;
   const sz=(JSON.stringify(songs).length/1024).toFixed(0);
+  const presets=['Flat','Bass Boost','Treble Boost','Rock','Pop','Jazz','Classical','Hip-Hop','Electronic','Acoustic','Custom'];
+  let bands='';eqSettings.bands.forEach((v,i)=>{bands+=`<div class="eq-band"><input type="range" class="eq-slider" min="-12" max="12" value="${v}" data-band="${i}"><span>${EQ_FREQS[i]<1000?EQ_FREQS[i]:EQ_FREQS[i]/1000+'k'}</span></div>`;});
+
   openModal(`<h2>Preferences</h2>
     <div class="row-flex"><span>Accent from album art</span><label class="switch"><input type="checkbox" id="set_accent" ${prefs.accentMode==='album'?'checked':''}><span class="slider-tg"></span></label></div>
     <div class="field"><label>Fixed accent color</label><input type="color" id="set_color" value="${prefs.fixedColor}"></div>
@@ -4871,13 +4841,37 @@ function openSettings(){
     <div class="row-flex"><span>Show artwork in songs list</span><label class="switch"><input type="checkbox" id="set_art" ${prefs.showArt?'checked':''}><span class="slider-tg"></span></label></div>
     <div class="row-flex"><span>Infinite Playback <span style="opacity:.85;font-size:11px;display:block">Auto-play related songs when queue ends</span></span><label class="switch"><input type="checkbox" id="set_infinite" ${infinitePlay?'checked':''}><span class="slider-tg"></span></label></div>
     <div class="row-flex"><span>Sleep Timer</span><select id="set_sleep" style="width:auto"><option value="0">Off</option><option>15</option><option>30</option><option>45</option><option>60</option><option>90</option></select></div>
+    
+    <details style="margin-top:14px;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;" ${expandEq ? 'open' : ''}>
+      <summary style="cursor:pointer;font-weight:600;font-size:14px;margin-bottom:10px;outline:none;user-select:none;color:var(--color-accent);">Equalizer & Playback</summary>
+      <div class="row-flex" style="margin-top:8px"><span>Enable EQ</span><label class="switch"><input type="checkbox" id="eqEnable" ${eqSettings.enabled?'checked':''}><span class="slider-tg"></span></label></div>
+      <div class="field"><label>Preset</label><select id="eqPreset">${presets.map(p=>`<option ${p===eqSettings.preset?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="eq-bands">${bands}</div>
+      <button class="pill-btn" onclick="resetEq()">Reset to Flat</button>
+      <div class="field" style="margin-top:16px"><label>Playback Speed</label><select id="speedSel" onchange="setSpeed(this.value)">
+        ${[0.5,0.75,1,1.25,1.5,2].map(x=>`<option ${(prefs.playbackSpeed||1)==x?'selected':''} value="${x}">${x}x</option>`).join('')}</select></div>
+      <div class="field"><label>Crossfade: <span id="cfVal">${prefs.crossfade||0}</span>s</label>
+        <input type="range" min="0" max="12" value="${prefs.crossfade||0}" style="width:100%" oninput="setCrossfade(this.value)">
+        <div class="cf-preview" id="cfPreview" aria-hidden="true">
+          <div class="cf-stage">
+            <div class="cf-track cf-a" id="cfTrackA"></div>
+            <div class="cf-track cf-b" id="cfTrackB"></div>
+            <div class="cf-blend" id="cfBlend"></div>
+            <div class="cf-centerline"></div>
+          </div>
+          <div class="cf-labels"><span>Song A</span><strong id="cfPreviewLabel">Gapless</strong><span>Song B</span></div>
+        </div>
+      </div>
+    </details>
+
     <hr style="border-color:rgba(255,255,255,0.1);margin:14px 0">
     <div style="opacity:.85;font-size:13px">Library: ${songs.length} songs · ~${sz} KB metadata</div>
     <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="pill-btn accent" onclick="closeModal(); openEq();">Equalizer</button>
+      <button class="pill-btn accent" onclick="openAbout()">About Wavely</button>
       <button class="pill-btn" onclick="exportLibrary()">Export JSON</button>
       <button class="pill-btn" onclick="clearLibrary()">Clear Library</button>
     </div>`);
+
   document.getElementById('set_accent').onchange=e=>{prefs.accentMode=e.target.checked?'album':'fixed';saveAll();if(prefs.accentMode==='fixed'){const c=hexRgb(prefs.fixedColor);applyColors(c,darken(c,0.6),c);}else if(currentSong())updateColorsFromArt(currentSong().art);};
   document.getElementById('set_color').oninput=e=>{prefs.fixedColor=e.target.value;saveAll();if(prefs.accentMode==='fixed'){const c=hexRgb(e.target.value);applyColors(c,darken(c,0.6),c);}};
   document.getElementById('set_viz').onchange=e=>{setVizMode(e.target.value);};
@@ -4889,6 +4883,11 @@ function openSettings(){
   document.getElementById('set_art').onchange=e=>{prefs.showArt=e.target.checked;saveAll();render(currentView);};
   document.getElementById('set_sleep').onchange=e=>setSleep(+e.target.value);
   document.getElementById('set_infinite').onchange=e=>{infinitePlay=e.target.checked;LS.set('music_player_infinite',infinitePlay);toast(infinitePlay?'Infinite playback on':'Infinite playback off');if(infinitePlay)maybeExtendQueue().then(preloadNextSong);else preloadNextSong();};
+
+  document.getElementById('eqEnable').onchange=e=>{eqSettings.enabled=e.target.checked;applyEq();saveAll();};
+  document.querySelectorAll('.eq-slider').forEach(sl=>sl.oninput=()=>{eqSettings.bands[+sl.dataset.band]=+sl.value;eqSettings.preset='Custom';applyEq();saveAll();});
+  document.getElementById('eqPreset').onchange=e=>applyPreset(e.target.value);
+  updateCrossfadePreview();
 }
 function exportLibrary(){download('library.json',new Blob([JSON.stringify({songs,playlists,playCounts,ratings,loves,playlistSongStore})],{type:'application/json'}));}
 function clearLibrary(){if(!confirm('Clear entire library?'))return;songs=[];playlists=[];queue=[];playCounts={};ratings={};loves={};history=[];
@@ -5742,7 +5741,6 @@ document.addEventListener('keydown',(e)=>{
 document.querySelectorAll('[role="button"]').forEach(el=>{
   el.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click();} });
 });
-document.getElementById('btnImportFlac').onclick=()=>document.getElementById('flacInput').click();
 document.querySelectorAll('[data-window-action]').forEach(el=>{
   el.onclick=async()=>{
     await window.wavelyDesktop?.windowControl(el.dataset.windowAction);
@@ -5781,14 +5779,11 @@ document.querySelectorAll('[data-window-action]').forEach(el=>{
     window.wavelyDesktop.endWindowDrag();
   });
 })();
-document.getElementById('btnEq').onclick=openEq;
-document.getElementById('btnSettings').onclick=openSettings;
+document.getElementById('btnSettings').onclick=()=>openSettings();
 document.getElementById('btnStats').onclick=()=>setView('stats');
 document.getElementById('btnHelp').onclick=openHelp;
-document.getElementById('btnAbout').onclick=openAbout;
 
 document.getElementById('fileInput').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
-document.getElementById('flacInput').onchange=e=>{handleFiles(e.target.files,{onlyFlac:true});e.target.value='';};
 document.getElementById('npHeart').onclick=()=>toggleLove(queue[currentIndex],document.getElementById('npHeart'));
 document.getElementById('pbHeart').onclick=()=>toggleLove(queue[currentIndex],document.getElementById('pbHeart'));
 document.getElementById('npArtist').onclick=()=>{const s=currentSong();if(s)setView('artist',s.artist);};
@@ -5901,7 +5896,7 @@ document.addEventListener('keydown',e=>{
   else if(cmd&&e.key==='r'){e.preventDefault();document.getElementById('btnRepeat').click();}
   else if(cmd&&e.key==='f'){e.preventDefault();document.getElementById('searchInput').focus();}
   else if(cmd&&e.key==='m'){e.preventDefault();mp.classList.toggle('show');}
-  else if(cmd&&e.key==='e'){e.preventDefault();openEq();}
+  else if(cmd&&e.key==='e'){e.preventDefault();openSettings(true);}
   else if(cmd&&e.key===','){e.preventDefault();openSettings();}
   else if(e.key==='Escape'){closeModal();hideCtx();if(document.getElementById('lyricsView').classList.contains('show'))toggleLyrics();}
   else if(['1','2','3','4','5'].includes(e.key)&&queue[currentIndex]){}
