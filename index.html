@@ -1255,8 +1255,39 @@ function saveAllImmediate(){
   LS.set('music_player_history',history.slice(0,500));
 }
 
-//=================== COLOR EXTRACTION (k-means-ish) ===================
-function extractColors(img){
+//=================== COLOR EXTRACTION (k-means-ish) & TRANSITIONS ===================
+let colorTransitionInterval = null;
+let currentAppliedColors = {
+  prim: [122, 60, 255],
+  sec: [60, 42, 110],
+  acc: [255, 77, 141]
+};
+
+function interpolateColor(c1, c2, t) {
+  return [
+    Math.round(c1[0] + (c2[0] - c1[0]) * t),
+    Math.round(c1[1] + (c2[1] - c1[1]) * t),
+    Math.round(c1[2] + (c2[2] - c1[2]) * t)
+  ];
+}
+
+function writeColorsToDOM(prim, sec, acc) {
+  const rs = document.documentElement.style;
+  const accColor = rgb(acc);
+  rs.setProperty('--color-primary', rgb(prim));
+  rs.setProperty('--color-secondary', rgb(sec));
+  rs.setProperty('--color-accent', accColor);
+  rs.setProperty('--color-bg-start', rgb(darken(prim, 0.5)));
+  rs.setProperty('--color-bg-end', rgb(darken(sec, 0.25)));
+  vizColors = [rgb(prim), rgb(sec), accColor];
+  try {
+    const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${accColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>`;
+    const link = document.querySelector('link[rel="icon"]');
+    if (link) link.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(faviconSvg);
+  } catch(e) {}
+}
+
+function extractColors(img, duration = 0.35){
   const c=document.createElement('canvas');c.width=40;c.height=40;
   const ctx=c.getContext('2d');
   try{ctx.drawImage(img,0,0,40,40);}catch(e){return;}
@@ -1276,25 +1307,48 @@ function extractColors(img){
   const sat=c2=>{const mx=Math.max(...c2),mn=Math.min(...c2);return mx-mn;};
   const vibrant=[...order].sort((a,b)=>sat(b.c)-sat(a.c))[0].c;
   const prim=order[0].c,sec=order[1]?order[1].c:order[0].c;
-  applyColors(prim,sec,vibrant);
+  applyColors(prim, sec, vibrant, duration);
 }
-function applyColors(prim,sec,acc){
+
+function applyColors(prim,sec,acc,duration = 0.35){
   if(prefs.accentMode==='fixed'){const f=hexRgb(prefs.fixedColor);acc=f;}
-  const lum=c=>0.299*c[0]+0.587*c[1]+0.114*c[2];
-  const txt=lum(prim)>150?'#000':'#fff';
-  const rs=document.documentElement.style;
-  const accColor=rgb(acc);
-  rs.setProperty('--color-primary',rgb(prim));
-  rs.setProperty('--color-secondary',rgb(sec));
-  rs.setProperty('--color-accent',accColor);
-  rs.setProperty('--color-bg-start',rgb(darken(prim,0.5)));
-  rs.setProperty('--color-bg-end',rgb(darken(sec,0.25)));
-  vizColors=[rgb(prim),rgb(sec),accColor];
-  try {
-    const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${accColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>`;
-    const link = document.querySelector('link[rel="icon"]');
-    if(link) link.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(faviconSvg);
-  } catch(e) {}
+  
+  if(duration <= 0.05){
+    if(colorTransitionInterval){clearInterval(colorTransitionInterval);colorTransitionInterval=null;}
+    currentAppliedColors = { prim: [...prim], sec: [...sec], acc: [...acc] };
+    writeColorsToDOM(prim, sec, acc);
+    return;
+  }
+
+  const startPrim = [...currentAppliedColors.prim];
+  const startSec = [...currentAppliedColors.sec];
+  const startAcc = [...currentAppliedColors.acc];
+
+  const startTime = performance.now();
+  const endTime = startTime + duration * 1000;
+
+  if(colorTransitionInterval){clearInterval(colorTransitionInterval);}
+
+  colorTransitionInterval = setInterval(() => {
+    const now = performance.now();
+    if(now >= endTime){
+      clearInterval(colorTransitionInterval);
+      colorTransitionInterval = null;
+      currentAppliedColors = { prim: [...prim], sec: [...sec], acc: [...acc] };
+      writeColorsToDOM(prim, sec, acc);
+      return;
+    }
+
+    const t = (now - startTime) / (duration * 1000);
+    const ease = t * t * (3 - 2 * t); // smoothstep curve
+
+    const curPrim = interpolateColor(startPrim, prim, ease);
+    const curSec = interpolateColor(startSec, sec, ease);
+    const curAcc = interpolateColor(startAcc, acc, ease);
+
+    currentAppliedColors = { prim: curPrim, sec: curSec, acc: curAcc };
+    writeColorsToDOM(curPrim, curSec, curAcc);
+  }, 16);
 }
 function rgb(c){return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;}
 function darken(c,f){return [c[0]*f,c[1]*f,c[2]*f];}
@@ -1909,7 +1963,7 @@ async function startAudioElement(el,song){
     return false;
   }
 }
-function recordSongActivated(songId,song){
+function recordSongActivated(songId,song,skipColorUpdate=false){
   isPlaying=true;
   playCounts[songId]=(playCounts[songId]||0)+1;
   lastPlayed[songId]=new Date().toISOString();
@@ -1918,7 +1972,7 @@ function recordSongActivated(songId,song){
   // lyrics view shows loading only while an actual fetch is active.
   if(!lyricsStore[songId])ensureLyricsLoaded(song);
   updateNowPlaying(song);
-  updateColorsFromArt(song.art);
+  if(!skipColorUpdate)updateColorsFromArt(song.art);
   saveAll();renderQueue();highlightPlaying();
   preloadNextSong();
   maybeExtendQueue().then(preloadNextSong);
@@ -1945,6 +1999,7 @@ async function transitionToSong(songId,targetIndex,{auto=false,duration=null}={}
     fade=Math.max(0,Math.min(12,fade));
     setTrackGain(audio,0,fade);
     setTrackGain(audioNext,1,fade);
+    updateColorsFromArt(song.art, fade);
     if(fade>0)await new Promise(r=>setTimeout(r,(fade+0.25)*1000));
     const oldActive=audio, promoted=audioNext;
     try{oldActive.pause();oldActive.currentTime=0;}catch(e){}
@@ -1954,7 +2009,7 @@ async function transitionToSong(songId,targetIndex,{auto=false,duration=null}={}
     setTrackGain(audio,1,0);setTrackGain(audioNext,0,0);
     currentIndex=targetIndex;
     autoTransitionStartedFor=null;
-    recordSongActivated(songId,song);
+    recordSongActivated(songId,song,true);
   }catch(e){
     console.warn('[Transition]',e);
     try{await playSong(songId);}catch(_){}
@@ -1974,9 +2029,9 @@ async function playSong(songId, fromQueue=false){
   if(!await startAudioElement(audio,song))return;
   recordSongActivated(songId,song);
 }
-function updateColorsFromArt(src){
+function updateColorsFromArt(src, duration = 0.35){
   const img=new Image();img.crossOrigin='anonymous';
-  img.onload=()=>extractColors(img);img.src=src;
+  img.onload=()=>extractColors(img, duration);img.src=src;
 }
 function togglePlay(){
   if(currentIndex<0){if(queue.length){playSong(queue[0]);}else if(songs.length){playByList(songs.map(s=>s.id),0);}return;}
