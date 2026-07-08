@@ -738,7 +738,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   <!-- TITLE BAR -->
   <div id="titlebar">
     <div style="display:flex;align-items:center;gap:6px;margin-right:20px;color:var(--color-text);font-weight:600;font-size:16px;letter-spacing:-0.2px;opacity:0.95;">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>
       Wavely
       <span id="btnAbout" title="About Wavely" style="margin-left:3px;cursor:pointer;opacity:0.65;display:inline-flex;align-items:center;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.65;" aria-label="About Wavely" role="button" tabindex="0">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
@@ -1283,12 +1283,18 @@ function applyColors(prim,sec,acc){
   const lum=c=>0.299*c[0]+0.587*c[1]+0.114*c[2];
   const txt=lum(prim)>150?'#000':'#fff';
   const rs=document.documentElement.style;
+  const accColor=rgb(acc);
   rs.setProperty('--color-primary',rgb(prim));
   rs.setProperty('--color-secondary',rgb(sec));
-  rs.setProperty('--color-accent',rgb(acc));
+  rs.setProperty('--color-accent',accColor);
   rs.setProperty('--color-bg-start',rgb(darken(prim,0.5)));
   rs.setProperty('--color-bg-end',rgb(darken(sec,0.25)));
-  vizColors=[rgb(prim),rgb(sec),rgb(acc)];
+  vizColors=[rgb(prim),rgb(sec),accColor];
+  try {
+    const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${accColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>`;
+    const link = document.querySelector('link[rel="icon"]');
+    if(link) link.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(faviconSvg);
+  } catch(e) {}
 }
 function rgb(c){return `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;}
 function darken(c,f){return [c[0]*f,c[1]*f,c[2]*f];}
