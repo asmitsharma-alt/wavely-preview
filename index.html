@@ -1747,7 +1747,7 @@ function updateFaviconVisualizer() {
   }
   
   const now = Date.now();
-  if (now - lastFaviconUpdate < 50) return; // Throttled to 20fps for instant responsiveness
+  if (now - lastFaviconUpdate < 50) return; // 20fps
   lastFaviconUpdate = now;
   faviconIsLive = true;
   
@@ -1759,43 +1759,35 @@ function updateFaviconVisualizer() {
   const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff4d8d';
   ctx.clearRect(0, 0, 32, 32);
   
-  const count = 5;
-  const gap = 2;
-  const width = (32 - (count - 1) * gap) / count;
-  ctx.fillStyle = accentColor;
+  const bass = avgRange(freqData, 1, 15);
+  const mid = avgRange(freqData, 15, 80);
+  const treble = avgRange(freqData, 80, 250);
   
-  const drawRoundedRect = (c, x, y, w, h, r) => {
-    c.beginPath();
-    c.moveTo(x + r, y);
-    c.lineTo(x + w - r, y);
-    c.quadraticCurveTo(x + w, y, x + w, y + r);
-    c.lineTo(x + w, y + h - r);
-    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    c.lineTo(x + r, y + h);
-    c.quadraticCurveTo(x, y + h, x, y + h - r);
-    c.lineTo(x, y + r);
-    c.quadraticCurveTo(x, y, x + r, y);
-    c.closePath();
-    c.fill();
-  };
+  const ampBass = Math.max(1.5, bass * 12);
+  const ampMid = Math.max(1.5, mid * 10);
+  const ampTreble = Math.max(1, treble * 8);
   
-  const ranges = [
-    [1, 12],
-    [12, 35],
-    [35, 90],
-    [90, 200],
-    [200, 500]
-  ];
+  ctx.strokeStyle = accentColor;
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
   
-  for (let i = 0; i < count; i++) {
-    const r = ranges[i];
-    const val = avgRange(freqData, r[0], r[1]);
-    const boost = 1 + i * 0.15;
-    const h = 3 + Math.min(1, val * boost) * 25; // height between 3px and 28px
-    const x = i * (width + gap);
-    const y = 32 - h;
-    drawRoundedRect(ctx, x, y, width, h, width / 2);
+  const t = now / 150;
+  for (let x = 0; x <= 32; x += 1) {
+    let amp = ampBass;
+    if (x < 16) {
+      amp = ampBass + (ampMid - ampBass) * (x / 16);
+    } else {
+      amp = ampMid + (ampTreble - ampMid) * ((x - 16) / 16);
+    }
+    const env = Math.sin((x / 32) * Math.PI);
+    const y = 16 + Math.sin(x * 0.24 - t) * amp * env;
+    
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
+  ctx.stroke();
   
   link.href = canvas.toDataURL('image/png');
 }
