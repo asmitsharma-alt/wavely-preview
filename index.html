@@ -485,7 +485,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   background:linear-gradient(180deg,rgba(0,0,0,0.3) 0%,rgba(0,0,0,0.1) 35%,rgba(0,0,0,0.1) 65%,rgba(0,0,0,0.45) 100%);}
 
 /* Toggle buttons row */
-#lyricsToggles{position:absolute;top:18px;left:20px;z-index:10;display:flex;gap:6px;}
+#lyricsToggles{position:absolute;top:18px;left:20px;z-index:10;display:flex;gap:6px;transition:opacity 0.4s var(--ease);}
 .lyr-tog{background:rgba(255,255,255,0.1);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);
   color:#fff;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;
   transition:.15s var(--ease);letter-spacing:.2px;opacity:.85;}
@@ -496,8 +496,14 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 /* Overlay controls */
 #lyricsClose{position:absolute;top:18px;right:20px;font-size:18px;cursor:pointer;z-index:10;opacity:.8;
   width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:rgba(255,255,255,0.12);border:none;color:#fff;}
+  background:rgba(255,255,255,0.12);border:none;color:#fff;transition:opacity 0.4s var(--ease), background 0.15s, transform 0.15s;}
 #lyricsClose:hover{background:rgba(255,255,255,0.22);opacity:1;}
+
+#lyricsView.controls-hidden #lyricsToggles,
+#lyricsView.controls-hidden #lyricsClose {
+  opacity: 0 !important;
+  pointer-events: none;
+}
 
 /* Two-column stage */
 #lyricsStage{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:minmax(260px,42%) minmax(0,58%);align-items:center;
@@ -5514,6 +5520,9 @@ function toggleLyrics(){
   const lv=document.getElementById('lyricsView');
   if(lv.classList.contains('show')){
     lv.classList.remove('show');
+    lv.classList.remove('controls-hidden');
+    document.body.style.cursor='default';
+    clearTimeout(lyricsControlsTimeout);
     stopLyricsViz();
     return;
   }
@@ -5537,6 +5546,7 @@ function toggleLyrics(){
   lastActiveIdx=-1;syncLyrics();
   applyLyricsToggles();
   startLyricsViz();
+  resetLyricsControlsTimeout();
 }
 document.getElementById('lyricsClose').onclick=toggleLyrics;
 
@@ -5550,11 +5560,30 @@ function applyLyricsToggles(){
   const b=document.getElementById('lyrBlurBtn');if(b)b.classList.toggle('off', !prefs.lyrBlur);
   const v=document.getElementById('lyrVizBtn');if(v)v.classList.toggle('off',  !prefs.lyrViz);
 }
-document.getElementById('lyrBlurBtn').onclick=()=>{prefs.lyrBlur=!prefs.lyrBlur;saveAll();applyLyricsToggles();};
+document.getElementById('lyrBlurBtn').onclick=()=>{prefs.lyrBlur=!prefs.lyrBlur;saveAll();applyLyricsToggles();resetLyricsControlsTimeout();};
 document.getElementById('lyrVizBtn').onclick=()=>{
   prefs.lyrViz=!prefs.lyrViz;saveAll();applyLyricsToggles();
+  resetLyricsControlsTimeout();
   if(!prefs.lyrViz)stopLyricsViz(); else if(document.getElementById('lyricsView').classList.contains('show'))startLyricsViz();
 };
+
+let lyricsControlsTimeout;
+function resetLyricsControlsTimeout() {
+  const lv = document.getElementById('lyricsView');
+  if (!lv || !lv.classList.contains('show')) return;
+  lv.classList.remove('controls-hidden');
+  document.body.style.cursor = 'default';
+  clearTimeout(lyricsControlsTimeout);
+  lyricsControlsTimeout = setTimeout(() => {
+    if (lv.classList.contains('show')) {
+      lv.classList.add('controls-hidden');
+      document.body.style.cursor = 'none';
+    }
+  }, 3000);
+}
+window.addEventListener('mousemove', resetLyricsControlsTimeout);
+window.addEventListener('keydown', resetLyricsControlsTimeout);
+window.addEventListener('click', resetLyricsControlsTimeout);
 
 // Lyrics view inline controls
 const lyrPrevBtn=document.getElementById('lyrPrev');if(lyrPrevBtn)lyrPrevBtn.onclick=()=>prevSong();
