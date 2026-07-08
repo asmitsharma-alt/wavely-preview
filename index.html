@@ -86,6 +86,32 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   background:linear-gradient(135deg,var(--color-bg-start),var(--color-bg-end));
   opacity:var(--app-bg-opacity);
   transition:background 2.5s var(--ease);
+  overflow:hidden;
+}
+.ambient-orb {
+  position:absolute;
+  border-radius:50%;
+  filter:blur(140px);
+  opacity:0.28;
+  mix-blend-mode:screen;
+  pointer-events:none;
+  transition:background-color 1.5s ease, opacity 0.5s ease;
+  will-change:transform, opacity;
+}
+.orb1 {
+  width:90vw;height:90vw;
+  left:-20vw;top:-30vw;
+  background-color:var(--color-primary);
+}
+.orb2 {
+  width:80vw;height:80vw;
+  right:-20vw;bottom:-20vw;
+  background-color:var(--color-accent);
+}
+.orb3 {
+  width:70vw;height:70vw;
+  left:20vw;top:20vw;
+  background-color:var(--color-secondary);
 }
 #vizCanvas{position:fixed;inset:0;z-index:1;opacity:0.35;pointer-events:none;transition:opacity .5s;}
 .glass{
@@ -731,7 +757,11 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 </style>
 </head>
 <body>
-<div id="bgGradient"></div>
+<div id="bgGradient">
+  <div class="ambient-orb orb1"></div>
+  <div class="ambient-orb orb2"></div>
+  <div class="ambient-orb orb3"></div>
+</div>
 <canvas id="vizCanvas"></canvas>
 
 <div id="app">
@@ -837,7 +867,10 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
       </div>
       <div class="prog-wrap">
         <span id="curTime">0:00</span>
-        <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="prog-fill" id="progFill"></div></div>
+        <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" style="position:relative;height:24px;background:none;border-radius:4px;overflow:hidden;width:100%;">
+          <canvas id="waveformCanvas" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"></canvas>
+          <div class="prog-fill" id="progFill" style="height:100%;background:transparent;width:0%;position:relative;"></div>
+        </div>
         <span id="durTime">0:00</span>
       </div>
     </div>
@@ -1637,6 +1670,40 @@ document.addEventListener('visibilitychange',()=>{
 });
 let vizFrameCount=0;
 let vizRAF=null;
+function updateAmbientOrbs() {
+  const o1 = document.querySelector('.orb1');
+  const o2 = document.querySelector('.orb2');
+  const o3 = document.querySelector('.orb3');
+  if(!o1 || !o2 || !o3) return;
+  
+  const bass = vizMetrics.bass || 0;
+  const treble = vizMetrics.treble || 0;
+  const beat = vizMetrics.beat || 0;
+  const peak = vizMetrics.peak || 0;
+  
+  const now = Date.now();
+  
+  const x1 = Math.sin(now / 5000) * 80;
+  const y1 = Math.cos(now / 4000) * 80;
+  const s1 = 1 + bass * 0.15 + peak * 0.1;
+  
+  const x2 = Math.cos(now / 6000) * 100;
+  const y2 = Math.sin(now / 4500) * 100;
+  const s2 = 1 + beat * 0.18 + peak * 0.08;
+  
+  const x3 = Math.sin(now / 7000) * 60;
+  const y3 = Math.cos(now / 5500) * 60;
+  const s3 = 1 + treble * 0.12 + peak * 0.05;
+  
+  o1.style.transform = `translate(${x1}px, ${y1}px) scale(${s1})`;
+  o2.style.transform = `translate(${x2}px, ${y2}px) scale(${s2})`;
+  o3.style.transform = `translate(${x3}px, ${y3}px) scale(${s3})`;
+  
+  o1.style.opacity = 0.25 + peak * 0.12;
+  o2.style.opacity = 0.22 + beat * 0.15;
+  o3.style.opacity = 0.20 + treble * 0.10;
+}
+
 function drawViz(){
   vizRAF=null;
   if(vizPaused){startVizLoop();return;}
@@ -1644,6 +1711,7 @@ function drawViz(){
   vizFrameCount++;
   if(!isPlaying&&vizFrameCount%4!==0){startVizLoop();return;}
   renderViz(vctx,vc.width,vc.height,vizMode,particles);
+  updateAmbientOrbs();
   startVizLoop();
 }
 function startVizLoop(){
@@ -1671,6 +1739,7 @@ function drawLyricsViz(){
   if(!lyrVc)return;
   if(!document.getElementById('lyricsView').classList.contains('show')){lyrVizRAF=null;return;}
   renderViz(lyrVctx,lyrVc.width,lyrVc.height,vizMode,lyrParticles);
+  updateAmbientOrbs();
   lyrVizRAF=requestAnimationFrame(drawLyricsViz);
 }
 function startLyricsViz(){
@@ -2090,6 +2159,7 @@ function bindPlaybackEvents(el){
     if(el!==audio||!audio.duration)return;
     const pct=audio.currentTime/audio.duration*100;
     document.getElementById('progFill').style.width=pct+'%';
+    drawWaveform(pct);
     document.getElementById('progress').setAttribute('aria-valuenow',Math.round(pct));
     document.getElementById('curTime').textContent=fmt(audio.currentTime);
     document.getElementById('durTime').textContent=fmt(audio.duration);
@@ -2112,6 +2182,74 @@ function setPlayerVolume(v){
   syncPipMiniPlayer();
   saveAll();
 }
+
+let currentWaveformHeights = [];
+function generateWaveformForSong(songId) {
+  if (!songId) { currentWaveformHeights = []; return; }
+  let hash = 0;
+  for (let i = 0; i < songId.length; i++) {
+    hash = songId.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  let seed = Math.abs(hash) || 12345;
+  const prng = () => {
+    seed = (seed * 9301 + 49297) % 233280;
+    return seed / 233280;
+  };
+  currentWaveformHeights = [];
+  const count = 55;
+  for (let i = 0; i < count; i++) {
+    const env = Math.sin((i / (count - 1)) * Math.PI);
+    const h = (0.15 + prng() * 0.85) * (0.25 + env * 0.75);
+    currentWaveformHeights.push(h);
+  }
+}
+function drawWaveform(pct = 0) {
+  const canvas = document.getElementById('waveformCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+  if (!currentWaveformHeights.length) return;
+  const barCount = currentWaveformHeights.length;
+  const gap = 2;
+  const barWidth = (w - (barCount - 1) * gap) / barCount;
+  const activeColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff4d8d';
+  const inactiveColor = 'rgba(255, 255, 255, 0.22)';
+  for (let i = 0; i < barCount; i++) {
+    const barHeight = currentWaveformHeights[i] * h * 0.82;
+    const x = i * (barWidth + gap);
+    const y = (h - barHeight) / 2;
+    const barPct = (i / (barCount - 1)) * 100;
+    ctx.fillStyle = barPct <= pct ? activeColor : inactiveColor;
+    drawRoundedRect(ctx, x, y, barWidth, barHeight, Math.min(barWidth / 2, 2.5));
+  }
+}
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+  ctx.fill();
+}
+window.addEventListener('resize', () => {
+  if (audio && audio.duration) {
+    const pct = audio.currentTime / audio.duration * 100;
+    drawWaveform(pct);
+  }
+});
 
 //=================== UI UPDATES ===================
 function updatePlayUI(){
@@ -2149,6 +2287,9 @@ function updateNowPlaying(song){
   document.getElementById('lyricsBg').style.backgroundImage=`url(${song.art})`;
   updateHeartUI(song.id);
   loadLyricsView(song.id);
+
+  generateWaveformForSong(song.id);
+  drawWaveform(0);
 
   updatePlayUI();
   syncPipMiniPlayer();
@@ -2617,11 +2758,27 @@ function likedPlaylist(){
   const likedIds=Object.keys(loves).filter(id=>!!getSongById(id));
   return {id:'liked',name:'Liked Songs',songs:likedIds,desc:'Songs you marked with the heart',builtin:true};
 }
+function heavyRotationPlaylist(){
+  const topSongIds=Object.keys(playCounts)
+    .filter(id=>!!getSongById(id)&&(playCounts[id]||0)>0)
+    .sort((a,b)=>(playCounts[b]||0)-(playCounts[a]||0))
+    .slice(0,25);
+  return {id:'heavy_rotation',name:'Heavy Rotation',songs:topSongIds,desc:'Your most played tracks on Wavely',builtin:true};
+}
+function recentlyAddedPlaylist(){
+  const recentIds=[...songs]
+    .slice(-25)
+    .reverse()
+    .map(s=>s.id);
+  return {id:'recently_added',name:'Recently Added',songs:recentIds,desc:'The latest additions to your music library',builtin:true};
+}
 function allPlaylistCards(){
-  return [likedPlaylist(),...playlists];
+  return [likedPlaylist(),heavyRotationPlaylist(),recentlyAddedPlaylist(),...playlists];
 }
 function resolvePlaylist(id){
   if(id==='liked')return likedPlaylist();
+  if(id==='heavy_rotation')return heavyRotationPlaylist();
+  if(id==='recently_added')return recentlyAddedPlaylist();
   return playlists.find(x=>x.id===id);
 }
 function playlistSongs(p){
