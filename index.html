@@ -740,6 +740,9 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     <div style="display:flex;align-items:center;gap:6px;margin-right:20px;color:var(--color-text);font-weight:600;font-size:16px;letter-spacing:-0.2px;opacity:0.95;">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>
       Wavely
+      <span id="btnAbout" title="About Wavely" style="margin-left:3px;cursor:pointer;opacity:0.65;display:inline-flex;align-items:center;transition:opacity 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.65;" aria-label="About Wavely" role="button" tabindex="0">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </span>
     </div>
 
     <div id="searchWrap">
@@ -4598,6 +4601,21 @@ function openHelp(){
   <b>V</b> Next visualizer<br><b>Shift+V</b> Previous visualizer<br>
   <b>Right-click song</b> Add to playlist or create playlist</div>`);
 }
+function openAbout(){
+  openModal(`<h2>About Wavely</h2><div style="font-size:13.5px;line-height:1.6">
+  <b>Wavely Web Player</b><br>
+  A modern, high-fidelity web music player clone featuring a glassmorphic user interface.<br><br>
+  <b>Features:</b><br>
+  • Online search & streaming via JioSaavn API<br>
+  • Interactive audio visualizers<br>
+  • Rich synchronized lyrics display<br>
+  • Advanced 10-band equalizer<br>
+  • Support for importing local MP3/FLAC files<br><br>
+  <b>Credits:</b><br>
+  • JioSaavn API support: Sumit Kolhe<br>
+  • Design & development assistance: OpenAI Codex, Claude Opus
+  </div>`);
+}
 function openAddToPlaylistModal(pid){
   let h=`<h2>Add Music</h2><div style="max-height:50vh;overflow-y:auto">`;
   songs.forEach(s=>h+=`<div class="q-item" onclick="addToPlaylist('${pid}','${s.id}')"><img src="${s.art}" alt="Track artwork"><div>${esc(s.title)} — ${esc(s.artist)}</div></div>`);
@@ -5441,6 +5459,7 @@ document.getElementById('btnEq').onclick=openEq;
 document.getElementById('btnSettings').onclick=openSettings;
 document.getElementById('btnStats').onclick=()=>setView('stats');
 document.getElementById('btnHelp').onclick=openHelp;
+document.getElementById('btnAbout').onclick=openAbout;
 
 document.getElementById('fileInput').onchange=e=>{handleFiles(e.target.files);e.target.value='';};
 document.getElementById('flacInput').onchange=e=>{handleFiles(e.target.files,{onlyFlac:true});e.target.value='';};
