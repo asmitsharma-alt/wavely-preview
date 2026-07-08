@@ -26,7 +26,7 @@
 }
 </script>
 <link rel="icon" href="build/icon.ico">
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4" defer></script>
+<!-- ponytail: removed @tailwindcss/browser CDN — app uses 100% custom CSS, zero Tailwind utilities. It was a heavy runtime compile on every load for nothing. Re-add only if real Tailwind classes are introduced. -->
 <style>
 :root{
   --color-primary:#7a3cff;
@@ -45,6 +45,8 @@
   --np-w:300px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;}
+:focus-visible{outline:2px solid var(--color-accent);outline-offset:2px;border-radius:4px;}
+:focus:not(:focus-visible){outline:none;}
 html,body{height:100%;overflow:hidden;}
 body{
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;
@@ -214,6 +216,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
 .heart.loved{color:var(--color-accent);}
 .heart.pop{animation:heartPop .4s var(--ease);}
 @keyframes heartPop{0%{transform:scale(1);}40%{transform:scale(1.4);}100%{transform:scale(1);}}
+@keyframes spin{to{transform:rotate(360deg);}}
 /* eq bars playing icon */
 .eqbars{display:inline-flex;gap:2px;align-items:flex-end;height:14px;}
 .eqbars span{width:3px;background:var(--color-accent);border-radius:1px;animation:eqb 0.9s ease-in-out infinite;}
@@ -589,6 +592,7 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     font-family:inherit;
     transition:color 0.15s, transform 0.1s;
     flex:1;
+    min-height:44px;
   }
   .mob-nav-btn.active{color:var(--color-accent);}
   .mob-nav-btn svg{width:20px;height:20px;stroke:currentColor;}
@@ -715,6 +719,15 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
   .card .art{width:100%;height:auto;aspect-ratio:1/1;}
   .modal{padding:16px;width:95%;max-height:90vh;}
 }
+/* Respect users who ask the OS to reduce motion — kill decorative/ambient animation. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:0.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.001ms !important;
+    scroll-behavior:auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -735,12 +748,12 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
       <div id="searchSuggest"></div>
     </div>
     <div class="title-right">
-      <button class="icon-btn" id="btnImport" title="Import Music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="icon-btn text-btn" id="btnImportFlac" title="Import FLAC files">FLAC</button>
-      <button class="icon-btn" id="btnEq" title="Equalizer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
-      <button class="icon-btn" id="btnStats" title="Statistics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
-      <button class="icon-btn" id="btnSettings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
-      <button class="icon-btn" id="btnHelp" title="Shortcuts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
+      <button class="icon-btn" id="btnImport" title="Import Music" aria-label="Import music"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="icon-btn text-btn" id="btnImportFlac" title="Import FLAC files" aria-label="Import FLAC files">FLAC</button>
+      <button class="icon-btn" id="btnEq" title="Equalizer" aria-label="Equalizer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></button>
+      <button class="icon-btn" id="btnStats" title="Statistics" aria-label="Statistics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></button>
+      <button class="icon-btn" id="btnSettings" title="Settings" aria-label="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="Shortcuts" aria-label="Keyboard shortcuts"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></button>
       <div class="window-orbit" id="windowTraffic" title="Window controls">
         <button class="win-orb min" data-window-action="minimize" title="Minimize">
           <svg viewBox="0 0 24 24"><path d="M5 14c2.2-2.5 4.5-2.5 6.8 0s4.5 2.5 6.8 0"/></svg>
@@ -803,10 +816,10 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     <div class="np-title" id="npTitle">Not Playing</div>
     <div class="np-artist" id="npArtist"></div>
     <div class="np-actions">
-      <span class="heart" id="npHeart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
-      <span class="icon-btn" id="npAddPlaylist" title="Add to Playlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="4" y1="4" x2="4" y2="10"/><line x1="1" y1="7" x2="7" y2="7"/></svg></span>
-      <span class="icon-btn" id="npShare" title="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
-      <span class="icon-btn" id="npInfo" title="Get Info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
+      <span class="heart" id="npHeart" role="button" tabindex="0" aria-label="Like this song"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+      <span class="icon-btn" id="npAddPlaylist" role="button" tabindex="0" title="Add to Playlist" aria-label="Add to playlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/><line x1="4" y1="4" x2="4" y2="10"/><line x1="1" y1="7" x2="7" y2="7"/></svg></span>
+      <span class="icon-btn" id="npShare" role="button" tabindex="0" title="Share" aria-label="Share"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></span>
+      <span class="icon-btn" id="npInfo" role="button" tabindex="0" title="Get Info" aria-label="Get track info"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg></span>
     </div>
     <div class="np-section-toggle">
       <button id="tabUpNext" class="active">Up Next</button>
@@ -823,28 +836,28 @@ html.desktop-shell #app::after{content:'';position:absolute;inset:0;z-index:900;
     </div>
     <div class="pb-center">
       <div class="pb-controls">
-        <button id="btnShuffle" title="Shuffle"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button>
-        <button id="btnPrev" title="Previous"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
-        <button class="play" id="btnPlay" title="Play"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-        <button id="btnNext" title="Next"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
-        <button id="btnRepeat" title="Repeat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+        <button id="btnShuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg></button>
+        <button id="btnPrev" title="Previous" aria-label="Previous track"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg></button>
+        <button class="play" id="btnPlay" title="Play" aria-label="Play" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button id="btnNext" title="Next" aria-label="Next track"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+        <button id="btnRepeat" title="Repeat" aria-label="Repeat" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
       </div>
       <div class="prog-wrap">
         <span id="curTime">0:00</span>
-        <div class="progress" id="progress"><div class="prog-fill" id="progFill"></div></div>
+        <div class="progress" id="progress" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="prog-fill" id="progFill"></div></div>
         <span id="durTime">0:00</span>
       </div>
     </div>
     <div class="pb-right">
-      <span class="heart" id="pbHeart" title="Like"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
-      <button class="icon-btn" id="btnLyrics" title="Lyrics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
-      <button class="icon-btn" id="btnQueue" title="Queue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
-      <button class="icon-btn" id="btnViz" title="Visualizer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></button>
+      <span class="heart" id="pbHeart" role="button" tabindex="0" title="Like" aria-label="Like" aria-pressed="false"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span>
+      <button class="icon-btn" id="btnLyrics" title="Lyrics" aria-label="Lyrics"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></button>
+      <button class="icon-btn" id="btnQueue" title="Queue" aria-label="Queue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      <button class="icon-btn" id="btnViz" title="Visualizer" aria-label="Visualizer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/></svg></button>
       <div class="vol-wrap">
-        <button class="icon-btn" id="btnMute" title="Mute"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
-        <div class="vol" id="vol"><div class="vol-fill" id="volFill"></div></div>
+        <button class="icon-btn" id="btnMute" title="Mute" aria-label="Mute" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></button>
+        <div class="vol" id="vol" role="slider" tabindex="0" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><div class="vol-fill" id="volFill"></div></div>
       </div>
-      <button class="icon-btn" id="btnMini" title="Pop-out Mini Player"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><rect x="13" y="11" width="5" height="4" rx="1"/></svg></button>
+      <button class="icon-btn" id="btnMini" title="Pop-out Mini Player" aria-label="Pop-out mini player"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/><rect x="13" y="11" width="5" height="4" rx="1"/></svg></button>
     </div>
   </div>
 
@@ -2022,6 +2035,7 @@ function bindPlaybackEvents(el){
     if(el!==audio||!audio.duration)return;
     const pct=audio.currentTime/audio.duration*100;
     document.getElementById('progFill').style.width=pct+'%';
+    document.getElementById('progress').setAttribute('aria-valuenow',Math.round(pct));
     document.getElementById('curTime').textContent=fmt(audio.currentTime);
     document.getElementById('durTime').textContent=fmt(audio.duration);
     maybeStartAutoCrossfade();
@@ -2039,16 +2053,22 @@ function setPlayerVolume(v){
   volume=Math.max(0,Math.min(1,v));
   syncAudioElementLevels();
   document.getElementById('volFill').style.width=volume*100+'%';
+  document.getElementById('vol').setAttribute('aria-valuenow',Math.round(volume*100));
   syncPipMiniPlayer();
   saveAll();
 }
 
 //=================== UI UPDATES ===================
 function updatePlayUI(){
-  document.getElementById('btnPlay').textContent=isPlaying?'⏸':'▶';
+  const bp=document.getElementById('btnPlay');
+  bp.textContent=isPlaying?'⏸':'▶';
+  bp.setAttribute('aria-label',isPlaying?'Pause':'Play');
+  bp.setAttribute('aria-pressed',isPlaying?'true':'false');
   document.getElementById('mpPlay').textContent=isPlaying?'⏸':'▶';
   document.getElementById('btnShuffle').classList.toggle('active',shuffle);
+  document.getElementById('btnShuffle').setAttribute('aria-pressed',shuffle?'true':'false');
   document.getElementById('btnRepeat').classList.toggle('active',repeat!=='off');
+  document.getElementById('btnRepeat').setAttribute('aria-pressed',repeat!=='off'?'true':'false');
   document.getElementById('btnRepeat').textContent=repeat==='one'?'🔂':'↻';
 
   const lyrPlay=document.getElementById('lyrPlay');if(lyrPlay)lyrPlay.textContent=isPlaying?'⏸':'▶';
@@ -4281,8 +4301,6 @@ async function fetchLyricsOnline(song){
   try{return await job;}
   finally{if(lyricsFetchPromises.get(song.id)===job)lyricsFetchPromises.delete(song.id);}
 }
-// Backwards-compatible alias
-async function fetchSaavnLyrics(song){return fetchLyricsOnline(song);}
 
 function renderSaavn(){
   const recent=LS.get('saavn_recent',[]);
@@ -5364,8 +5382,32 @@ document.getElementById('btnRepeat').onclick=()=>{repeat=repeat==='off'?'all':re
 document.getElementById('btnLyrics').onclick=toggleLyrics;
 document.getElementById('btnQueue').onclick=()=>{document.getElementById('queueList').classList.toggle('show');};
 document.getElementById('btnViz').onclick=openVizPicker;
-document.getElementById('btnMute').onclick=()=>{audio.muted=!audio.muted;syncAudioElementLevels();document.getElementById('btnMute').textContent=audio.muted?'🔇':'🔊';};
+document.getElementById('btnMute').onclick=()=>{audio.muted=!audio.muted;syncAudioElementLevels();const bm=document.getElementById('btnMute');bm.textContent=audio.muted?'🔇':'🔊';bm.setAttribute('aria-pressed',audio.muted?'true':'false');bm.setAttribute('aria-label',audio.muted?'Unmute':'Mute');};
 document.getElementById('btnImport').onclick=()=>document.getElementById('fileInput').click();
+
+// Global keyboard shortcuts. Reuse existing control handlers via .click()/functions.
+document.addEventListener('keydown',(e)=>{
+  if(e.target.matches('input,textarea,[contenteditable="true"]'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  switch(e.key){
+    case ' ':
+      // Let a focused button/role=button handle its own activation instead of double-firing.
+      if(e.target.closest('button,[role="button"]'))return;
+      e.preventDefault(); togglePlay(); break;
+    case 'ArrowRight': e.preventDefault(); if(audio.duration)audio.currentTime=Math.min(audio.duration,audio.currentTime+5); break;
+    case 'ArrowLeft': e.preventDefault(); if(audio.duration)audio.currentTime=Math.max(0,audio.currentTime-5); break;
+    case 'ArrowUp': e.preventDefault(); setPlayerVolume(Math.min(1,volume+0.05)); break;
+    case 'ArrowDown': e.preventDefault(); setPlayerVolume(Math.max(0,volume-0.05)); break;
+    case 'm': case 'M': document.getElementById('btnMute').click(); break;
+    case 'l': case 'L': toggleLyrics(); break;
+    case 'n': case 'N': nextSong(false); break;
+    case 'p': case 'P': prevSong(); break;
+  }
+});
+// Slider keyboard: Enter/Space activates role="button" spans (hearts, np actions).
+document.querySelectorAll('[role="button"]').forEach(el=>{
+  el.addEventListener('keydown',ev=>{ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();el.click();} });
+});
 document.getElementById('btnImportFlac').onclick=()=>document.getElementById('flacInput').click();
 document.querySelectorAll('[data-window-action]').forEach(el=>{
   el.onclick=async()=>{
