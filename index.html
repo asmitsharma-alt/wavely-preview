@@ -1747,7 +1747,7 @@ function updateFaviconVisualizer() {
   }
   
   const now = Date.now();
-  if (now - lastFaviconUpdate < 120) return; // 8fps
+  if (now - lastFaviconUpdate < 50) return; // Throttled to 20fps for instant responsiveness
   lastFaviconUpdate = now;
   faviconIsLive = true;
   
@@ -1762,7 +1762,6 @@ function updateFaviconVisualizer() {
   const count = 5;
   const gap = 2;
   const width = (32 - (count - 1) * gap) / count;
-  const indices = [4, 18, 50, 100, 200];
   ctx.fillStyle = accentColor;
   
   const drawRoundedRect = (c, x, y, w, h, r) => {
@@ -1780,10 +1779,19 @@ function updateFaviconVisualizer() {
     c.fill();
   };
   
+  const ranges = [
+    [1, 12],
+    [12, 35],
+    [35, 90],
+    [90, 200],
+    [200, 500]
+  ];
+  
   for (let i = 0; i < count; i++) {
-    const idx = indices[i];
-    const val = (freqData && freqData[idx]) ? freqData[idx] : 0;
-    const h = 3 + (val / 255) * 25;
+    const r = ranges[i];
+    const val = avgRange(freqData, r[0], r[1]);
+    const boost = 1 + i * 0.15;
+    const h = 3 + Math.min(1, val * boost) * 25; // height between 3px and 28px
     const x = i * (width + gap);
     const y = 32 - h;
     drawRoundedRect(ctx, x, y, width, h, width / 2);
