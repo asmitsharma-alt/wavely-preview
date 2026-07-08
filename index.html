@@ -5184,7 +5184,7 @@ function openHelp(){
   <b>Ctrl+F</b> Search<br><b>Ctrl+M</b> Mini Player<br><b>Ctrl+E</b> Equalizer<br>
   <b>Ctrl+,</b> Settings<br><b>L</b> Love song<br><b>F</b> Fullscreen Lyrics<br>
   <b>V</b> Next visualizer<br><b>Shift+V</b> Previous visualizer<br>
-  <b>P</b> Next progress style<br><b>Shift+P</b> Previous progress style<br>
+  <b>B</b> Next progress style<br><b>Shift+B</b> Previous progress style<br>
   <b>Right-click song</b> Add to playlist or create playlist</div>`);
 }
 function openAbout(){
@@ -6189,7 +6189,7 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){closeModal();hideCtx();if(document.getElementById('lyricsView').classList.contains('show'))toggleLyrics();}
   else if(['1','2','3','4','5'].includes(e.key)&&queue[currentIndex]){}
   else if(e.key==='v'||e.key==='V'){e.preventDefault();cycleVisualizer(e.shiftKey?-1:1);}
-  else if(e.key==='p'||e.key==='P'){e.preventDefault();cycleProgressBar(e.shiftKey?-1:1);}
+  else if(e.key==='b'||e.key==='B'){e.preventDefault();cycleProgressBar(e.shiftKey?-1:1);}
   else if(e.key==='l'||e.key==='L'){if(queue[currentIndex])toggleLove(queue[currentIndex]);}
   else if(e.key==='f'||e.key==='F'){toggleLyrics();}
 });
