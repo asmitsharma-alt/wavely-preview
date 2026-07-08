@@ -1730,6 +1730,68 @@ function updateAmbientOrbs() {
   o3.style.opacity = 0.20 + treble * 0.10;
 }
 
+let lastFaviconUpdate = 0;
+let faviconIsLive = false;
+function updateFaviconVisualizer() {
+  const link = document.querySelector('link[rel="icon"]');
+  if (!link) return;
+  
+  if (!isPlaying) {
+    if (faviconIsLive) {
+      faviconIsLive = false;
+      const accColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff4d8d';
+      const faviconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${accColor}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5-4 7.5 0s5 4 7.5 0 5-4 7.5 0"/></svg>`;
+      link.href = 'data:image/svg+xml;utf8,' + encodeURIComponent(faviconSvg);
+    }
+    return;
+  }
+  
+  const now = Date.now();
+  if (now - lastFaviconUpdate < 120) return; // 8fps
+  lastFaviconUpdate = now;
+  faviconIsLive = true;
+  
+  const canvas = document.createElement('canvas');
+  canvas.width = 32;
+  canvas.height = 32;
+  const ctx = canvas.getContext('2d');
+  
+  const accentColor = getComputedStyle(document.documentElement).getPropertyValue('--color-accent').trim() || '#ff4d8d';
+  ctx.clearRect(0, 0, 32, 32);
+  
+  const count = 5;
+  const gap = 2;
+  const width = (32 - (count - 1) * gap) / count;
+  const indices = [4, 18, 50, 100, 200];
+  ctx.fillStyle = accentColor;
+  
+  const drawRoundedRect = (c, x, y, w, h, r) => {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+    c.fill();
+  };
+  
+  for (let i = 0; i < count; i++) {
+    const idx = indices[i];
+    const val = (freqData && freqData[idx]) ? freqData[idx] : 0;
+    const h = 3 + (val / 255) * 25;
+    const x = i * (width + gap);
+    const y = 32 - h;
+    drawRoundedRect(ctx, x, y, width, h, width / 2);
+  }
+  
+  link.href = canvas.toDataURL('image/png');
+}
+
 function drawViz(){
   vizRAF=null;
   if(vizPaused){startVizLoop();return;}
@@ -1739,6 +1801,7 @@ function drawViz(){
   renderViz(vctx,vc.width,vc.height,vizMode,particles);
   updateAmbientOrbs();
   drawProgressCanvas();
+  updateFaviconVisualizer();
   startVizLoop();
 }
 function startVizLoop(){
@@ -1768,6 +1831,7 @@ function drawLyricsViz(){
   renderViz(lyrVctx,lyrVc.width,lyrVc.height,vizMode,lyrParticles);
   updateAmbientOrbs();
   drawProgressCanvas();
+  updateFaviconVisualizer();
   lyrVizRAF=requestAnimationFrame(drawLyricsViz);
 }
 function startLyricsViz(){
