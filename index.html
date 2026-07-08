@@ -1809,7 +1809,7 @@ function setTrackGain(el,value,duration=0){
   }
   g.gain.setValueAtTime(start,now);
   g.gain.setValueCurveAtTime(curve,now,duration);
-  g.gain.setValueAtTime(value,now+duration+0.005);
+  g.gain.setValueAtTime(value,now+duration);
   trackGainLevels.set(el,value);
 }
 function pausePlayback(){
@@ -1945,7 +1945,7 @@ async function transitionToSong(songId,targetIndex,{auto=false,duration=null}={}
     fade=Math.max(0,Math.min(12,fade));
     setTrackGain(audio,0,fade);
     setTrackGain(audioNext,1,fade);
-    if(fade>0)await new Promise(r=>setTimeout(r,fade*1000));
+    if(fade>0)await new Promise(r=>setTimeout(r,(fade+0.25)*1000));
     const oldActive=audio, promoted=audioNext;
     try{oldActive.pause();oldActive.currentTime=0;}catch(e){}
     nextPreload={songId:null,objectUrl:null,token:(nextPreload.token||0)+1};
